@@ -58,9 +58,9 @@ void swapNodes(HuffmanNode **x, HuffmanNode **y){
 
 
 void minHeapify(MinHeap *minHeap, int index){                       // agiamo in maniera analoga all'insert, ma partendo dall'inizio dell'heap
-    int smallest = index;                                                                               
-    int left = 2*index + 1;
-    int right = 2*index + 2;
+    int smallest = index;
+    unsigned int left = 2*index + 1;
+    unsigned int right = 2*index + 2;
 
     if(left < minHeap->size && minHeap->array[left]->frequency < minHeap->array[smallest]->frequency){      // il genitore viene confrontato con i figli.
         smallest = left;
@@ -99,6 +99,12 @@ HuffmanNode *buildHuffmanTree(int *occurences){
             HuffmanNode *newNode = createNode((unsigned char) i, occurences[i]);
             minHeapInsert(minHeap, newNode);        
         }
+    }
+
+    if(minHeap->size == 0){                 // nessun carattere (file vuoto): non c'è albero
+        free(minHeap->array);
+        free(minHeap);
+        return NULL;
     }
 
     if(minHeap->size == 1){

@@ -6,16 +6,17 @@
 
 
 // Funzione che calcola le occorrenze dei byte in un file.
-// "offset" permette di saltare i primi N byte.
-int *get_file_occurrences(const char* filename, int* occurrences, long offset) {
-    for(int i = 0; i < 256; i++) {
+// "offset" permette di saltare i primi N byte (es. l'header).
+// Restituisce NULL in caso di errore.
+int *get_file_occurrences(const char *filename, int *occurrences, long offset) {
+    for(int i = 0; i < NUM_CHARS; i++) {
         occurrences[i] = 0;
     }
 
     FILE *f = fopen(filename, "rb");
     if (!f) {
         fprintf(stderr, "Errore in apertura del file per l'entropia.\n");
-        return;
+        return NULL;
     }
 
     if (offset > 0) {
@@ -28,16 +29,15 @@ int *get_file_occurrences(const char* filename, int* occurrences, long offset) {
     }
 
     fclose(f);
-    return occurances;
+    return occurrences;
 }
 
 
-int *countCharsOccurences(const char *source){
-    int *occurences = (int*) wcalloc(NUM_CHARS,sizeof(int));
+int *countCharsOccurences(const unsigned char *source, size_t length){
+    int *occurences = (int*) wcalloc(NUM_CHARS, sizeof(int));
 
-    for(int i = 0; source[i] != '\0'; i++){
-        int idx = (unsigned char)source[i];
-        occurences[idx]++;
+    for(size_t i = 0; i < length; i++){
+        occurences[source[i]]++;
     }
 
     return occurences;
@@ -46,10 +46,11 @@ int *countCharsOccurences(const char *source){
 double getEntropy(const int* occurences){
     if (occurences == NULL) return 0.0;
 
-    int chars_num = 0;
+    long long chars_num = 0;
     for(int i = 0; i < NUM_CHARS; i++){
         chars_num += occurences[i];
     }
+    if (chars_num == 0) return 0.0;
 
     double entropy = 0;
     for(int i = 0; i < NUM_CHARS; i++){
@@ -62,4 +63,3 @@ double getEntropy(const int* occurences){
 
     return -entropy;
 }
-

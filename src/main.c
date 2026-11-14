@@ -8,25 +8,26 @@
 #include "frequency.h"
 #include "compress.h"
 #include "decompress.h"
-#define MAX_SYMBOLS 256
 
 int main(int argc, char **argv){
     if(argc == 2){
-        char *source = readFromFile(argv[1]);
+        size_t length;
+        unsigned char *source = readFromFile(argv[1], &length);
 
-        char map[MAX_SYMBOLS][MAX_SYMBOLS] = {0};
-        char current_code[256];
-        int *occurences = countCharsOccurences(source);
+        static char map[MAX_SYMBOLS][MAX_SYMBOLS] = {0};
+        char current_code[MAX_SYMBOLS];
+        int *occurences = countCharsOccurences(source, length);
 
-        HuffmanNode *root = buildHuffmanTree(occurences);
+        HuffmanNode *root = buildHuffmanTree(occurences);  // NULL se il file è vuoto
         createMap(root, current_code, 0, map);
-        compress(argv[1], source, occurences, map);
+        compress(argv[1], source, length, occurences, map);
 
+        freeHuffmanTree(root);
         free(source);
         free(occurences);
         exit(EXIT_SUCCESS);
     }
-    
+
     if (argc == 3 && strcmp(argv[2], "-decode") == 0) {
         decompress(argv[1]);
         exit(EXIT_SUCCESS);

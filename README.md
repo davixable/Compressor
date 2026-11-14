@@ -13,7 +13,8 @@ A C implementation of Huffman coding for file compression. This utility analyzes
 ```
 src/
 ├── main.c            # Entry point and CLI interface
-├── compress.c/h      # Compression logic and file writing
+├── compress.c/h      # Compression logic, file writing and file format
+├── decompress.c/h    # Decompression (-decode)
 ├── huffman.c/h       # Huffman tree construction and encoding
 ├── frequency.c/h     # Character frequency analysis
 ├── file_utils.c/h    # File reading utilities
@@ -25,19 +26,19 @@ tests/                # Test directory (placeholder)
 
 Compile with:
 ```bash
-gcc src/*.c -o huffman
+gcc -Wall -Wextra src/*.c -o huffman -lm
 ```
 
 ## Usage
 
-Compress a file:
+Compress a file (`name.txt` -> `name.compressed`):
 ```bash
-./huffman <filename>
+./huffman <filename>.txt
 ```
 
-Decompress a file (not yet implemented):
+Decompress a file (`name.compressed` -> `name.txt`, overwrites it if it exists):
 ```bash
-./huffman <filename> -decode
+./huffman <filename>.compressed -decode
 ```
 
 ## Algorithm
@@ -45,9 +46,19 @@ Decompress a file (not yet implemented):
 1. Read input file and count character frequencies
 2. Build a min-heap-based Huffman tree from frequencies
 3. Generate optimal binary codes for each character
-4. Write compressed file with encoding map and compressed data
+4. Write compressed file with header (frequencies) and compressed data
+5. On `-decode`, rebuild the same tree from the stored frequencies and walk it bit by bit
+
+## File Format
+
+| Size | Content |
+|------|---------|
+| 8 bytes | original length (`uint64_t`) |
+| 256 x 4 bytes | byte frequencies (`uint32_t`) |
+| rest | Huffman bitstream, MSB first, last byte zero-padded |
 
 ## Notes
 
-- Decompression feature is planned but not yet implemented
-- Supports all 256 byte values (0-255)
+- Files are read in binary mode, so compression is fully lossless (CRLF and `\0` bytes included)
+- Supports all 256 byte values (0-255), empty files and single-symbol files
+- The header is fixed at 1032 bytes, so very small files get bigger once compressed
